@@ -19,47 +19,47 @@ production cluster, watch the action confirmations.
 ## What it does
 
 ### Browse
-- **Three-pane layout** — resource sidebar → object list → detail tabs.
+- **Three-pane layout** resource sidebar → object list → detail tabs.
 - **Every resource the cluster serves**, including CRDs. Built-ins +
   `apiextensions.k8s.io/v1/customresourcedefinitions` discovered up front
   and listed by API group.
 - **Live updates everywhere** via the watch API
   (`?watch=true&allowWatchBookmarks=true`), auto-reconnecting with
   `resourceVersion` resume and 410-Gone recovery.
-- **Multi-namespace filter** as chips with a search-able popover —
+- **Multi-namespace filter** as chips with a search-able popover
   useful when you have 50 namespaces.
 - **Pinned + Recent** sections in the sidebar, persisted per-cluster.
-- **Command palette (⌘K)** — fuzzy match across contexts, namespaces,
+- **Command palette (⌘K)** fuzzy match across contexts, namespaces,
   resource types, pinned/recent items, and live objects in the cluster.
 
 ### Tabs
 - **Real tab strip** in the detail pane. Single-click previews, double-click
   pins, ⌘-click opens in the background, right-click → "Open in New Window"
   pops a tab out to a standalone macOS window (drag to your second monitor).
-- **State survives switching** — terminal scrollback, log buffers, YAML
+- **State survives switching** terminal scrollback, log buffers, YAML
   drafts, edit state all live on the tab, not on the view tree. Switching
   tabs is instant.
-- **Per-cluster tabs** — switching context restores the previous cluster's
+- **Per-cluster tabs** switching context restores the previous cluster's
   tabs untouched.
 
 ### Edit
-- **YAML editor** — NSTextView-backed, live syntax highlighting, ⌘F find,
+- **YAML editor** NSTextView-backed, live syntax highlighting, ⌘F find,
   undo/redo, horizontal scroll for long lines. Apply with ⌘S.
 - **Direct JSONValue → YAML emitter** with kubectl-style key ordering
   (`apiVersion, kind, metadata, spec, status, …`) and proper block scalars
   (`|`) for multi-line ConfigMap values. No NSNumber-bridging fragility.
-- **Secret / ConfigMap data editor** — per-key cards with base64
+- **Secret / ConfigMap data editor** per-key cards with base64
   auto-decode, reveal toggles (global + per-row), inline edit, add/delete,
   copy. Apply round-trips through `PUT`, preserving everything you didn't
   touch.
 
 ### Run / debug
-- **Pod logs** — snapshot first (`tailLines=1000`, follow=false) so first
+- **Pod logs** snapshot first (`tailLines=1000`, follow=false) so first
   paint is instant, then `follow=true&sinceTime=<last>` so the stream
   resumes without duplicates. Native `NSTextView` so ⌘F works and 100k-line
   buffers don't lag. Auto-scroll only when you're already at the bottom.
   "Load older" doubles the snapshot size up to 50 000 lines.
-- **Pod exec** — full WebSocket exec session via the standard
+- **Pod exec** full WebSocket exec session via the standard
   `v4.channel.k8s.io` subprotocol, channel-multiplexed
   stdin/stdout/stderr/resize. Embedded
   [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) terminal
@@ -69,24 +69,24 @@ production cluster, watch the action confirmations.
 ### Mutate
 Each resource gets per-kind action buttons in a header bar:
 
-- **Pod** — Restart (delete + let controller respawn), Evict (PDB-aware),
+- **Pod** Restart (delete + let controller respawn), Evict (PDB-aware),
   copy `kubectl port-forward` / `exec` / `logs` commands.
-- **Deployment** — Scale (stepper sheet via `/scale` subresource), Restart
+- **Deployment** Scale (stepper sheet via `/scale` subresource), Restart
   (annotation stamp), Pause/Resume rollout, Rollback (lists revisions from
   owned ReplicaSets, lets you pick).
-- **StatefulSet / ReplicaSet / DaemonSet** — Scale, Restart where applicable.
-- **Node** — Cordon/Uncordon, Drain (cordon → evict non-DS / non-mirror
+- **StatefulSet / ReplicaSet / DaemonSet** Scale, Restart where applicable.
+- **Node** Cordon/Uncordon, Drain (cordon → evict non-DS / non-mirror
   pods one by one with live progress).
-- **CronJob** — Trigger now (creates a Job from `spec.jobTemplate`),
+- **CronJob** Trigger now (creates a Job from `spec.jobTemplate`),
   Suspend/Resume.
-- **Service / Ingress** — Open URL, copy ClusterIP, copy port-forward.
+- **Service / Ingress** Open URL, copy ClusterIP, copy port-forward.
 
-All actions go through the same watch path — the `MODIFIED` event flows
+All actions go through the same watch path the `MODIFIED` event flows
 back through the store and your tabs reflect the change without a refresh.
 
 ### Cluster overview
-- **Summary cards** — Nodes, CPU, Memory, Pods with usage bars.
-- **Per-node panel** — status dot, control-plane / cordoned chips,
+- **Summary cards** Nodes, CPU, Memory, Pods with usage bars.
+- **Per-node panel** status dot, control-plane / cordoned chips,
   kubelet version, CPU + Memory bars.
 - **Sparklines** for last 30 minutes if Prometheus is reachable.
 
@@ -97,7 +97,7 @@ back through the store and your tabs reflect the change without a refresh.
   container, Network RX, Network TX. Time range selector 15m → 12h.
 - **Per-node Metrics tab** with CPU %, Memory, Disk usage (rootfs),
   Network RX.
-- **Prometheus auto-discovery** — tries common installs in this order:
+- **Prometheus auto-discovery** tries common installs in this order:
   - `lens-metrics/prometheus`
   - `monitoring/prometheus-k8s` (kube-prometheus-stack)
   - `monitoring/prometheus-server`
@@ -105,8 +105,8 @@ back through the store and your tabs reflect the change without a refresh.
   - `prometheus/prometheus-server`
   - `observability/prometheus`
 - **Talks to Prometheus through the apiserver service proxy**, so it
-  reuses your existing mTLS — no extra port-forward, no extra auth.
-- **Read-only** — only `GET /query` and `GET /query_range`. No writes,
+  reuses your existing mTLS no extra port-forward, no extra auth.
+- **Read-only** only `GET /query` and `GET /query_range`. No writes,
   no `/admin/*`.
 
 ### Preferences (⌘,)
@@ -125,7 +125,7 @@ state objects, not the SwiftUI view tree. When you switch tabs:
 - The persistent `SwiftTerm.TerminalView` is re-parented (not recreated) into
   a fresh outer host view. Scrollback, cursor, ANSI state survive.
 - The persistent `NSTextView` behind the YAML editor is re-parented the
-  same way — no re-tokenisation of a 2000-line document on every tab
+  same way no re-tokenisation of a 2000-line document on every tab
   switch.
 - The log viewer's `NSScrollView` lives on the tab state, so its append-only
   buffer doesn't get rebuilt either.
@@ -143,18 +143,18 @@ we drop the version and re-list.
   Docker Desktop, and any cluster using static client cert + custom CA
   work out of the box.
 
-## Auth — what works
+## Auth what works
 
-- **mTLS via inline-base64 PEM** in kubeconfig — `certificate-authority-data`,
+- **mTLS via inline-base64 PEM** in kubeconfig `certificate-authority-data`,
   `client-certificate-data`, `client-key-data`. This is k3s, minikube,
   Docker Desktop, kind.
-- **mTLS via file paths** — `certificate-authority`, `client-certificate`,
+- **mTLS via file paths** `certificate-authority`, `client-certificate`,
   `client-key`.
-- **Bearer tokens** — works for managed clusters *if* you've already
+- **Bearer tokens** works for managed clusters *if* you've already
   baked the token into your kubeconfig (e.g. via a long-lived
   ServiceAccount). Exec auth plugins
   (`aws-iam-authenticator`, `gke-gcloud-auth-plugin`, `azure`) **are not
-  handled yet** — adding them is shelling out to the named binary and
+  handled yet** adding them is shelling out to the named binary and
   parsing its `ExecCredential` JSON, ~80 lines, hasn't bubbled to the top
   of the list.
 - **Basic auth** username/password.
@@ -200,7 +200,7 @@ Stripped release binary is ~6–8 MB.
 
 ## CLI
 
-A small `k8sm` subcommand also ships from the same package — handy for
+A small `k8sm` subcommand also ships from the same package handy for
 quick sanity checks:
 
 ```bash
@@ -273,13 +273,13 @@ Sources/
   key without round-tripping through PKCS#12 and a `SecIdentity`.
   AsyncHTTPClient takes them directly via NIOSSL. One forced choice
   along the way: it has to use `MultiThreadedEventLoopGroup` (BSD sockets
-  + NIOSSL), not the platform-default `.singleton` provider — the latter
+  + NIOSSL), not the platform-default `.singleton` provider the latter
   picks Network.framework which doesn't support TLS client cert chains.
 - **WebSockets**: [websocket-kit](https://github.com/vapor/websocket-kit)
   shares the same `TLSConfiguration` as the HTTP client, so exec inherits
   the same mTLS posture.
 - **YAML**: [Yams](https://github.com/jpsim/Yams) for parsing the
-  kubeconfig and user-edited YAML on apply. *Not* for emitting — that path
+  kubeconfig and user-edited YAML on apply. *Not* for emitting that path
   loses bool/int distinction via NSNumber bridging on K8s objects. So
   there's a hand-rolled emitter (`YAMLEmitter.swift`) that walks our
   `JSONValue` tree directly.
@@ -290,15 +290,15 @@ Sources/
 
 ## Caveats
 
-- Exec auth plugins (AWS / GKE / Azure) not handled — see "Auth" above.
+- Exec auth plugins (AWS / GKE / Azure) not handled see "Auth" above.
 - **Port-forward** is the SPDY-stream-multiplexing protocol, separate from
   the WebSocket exec one. For now: per-resource buttons copy a
   `kubectl port-forward` command to your clipboard.
-- **Server-side apply** isn't wired — Apply uses PUT (replace) like
+- **Server-side apply** isn't wired Apply uses PUT (replace) like
   `kubectl replace`. Switching to `PATCH application/apply-patch+yaml` is a
   small change in [Mutations.swift](Sources/KubeClient/Mutations.swift).
 - **Cluster overview history** only renders when Prometheus is reachable
-  through the apiserver service proxy — usually fine for in-cluster
+  through the apiserver service proxy usually fine for in-cluster
   installs, won't work for Prometheus that's only exposed via an ingress.
 - **Tests** assume a full Xcode toolchain. The CommandLineTools-only
   setup builds fine but `swift test` won't find `XCTest`.
@@ -310,7 +310,7 @@ share, not a finished product. Pick a "caveat" from above and have at it.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT see [LICENSE](LICENSE).
 
 ---
 
